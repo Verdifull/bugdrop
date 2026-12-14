@@ -47,7 +47,10 @@ describe('immutable legacy compatibility fixtures', () => {
 
       expect(bundle.byteLength).toBe(fixture.rawBytes);
       expect(createHash('sha256').update(bundle).digest('hex')).toBe(fixture.sha256);
-      expect(gzipSync(bundle, { level: 9 }).byteLength).toBe(fixture.gzipBytes);
+      // Compressed size depends on the zlib shipped with Node; the hash above already pins the bytes.
+      if (process.versions.node.startsWith('22.')) {
+        expect(gzipSync(bundle, { level: 9 }).byteLength).toBe(fixture.gzipBytes);
+      }
     }
   );
 

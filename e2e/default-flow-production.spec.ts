@@ -25,7 +25,7 @@ async function waitForWidget(page: Page) {
   await expect(host(page).locator('css=.bd-trigger')).toBeVisible({ timeout: 5000 });
 }
 
-test('serves a test-hook-free authoritative artifact with the unchanged API', async ({ page }) => {
+test('serves a test-hook-free authoritative artifact with the public API', async ({ page }) => {
   const manifest = await page.request.get('/versions.json').then(response => response.json());
   expect(manifest).toMatchObject({ authoritative: true, mode: 'release', current: '9.9.9' });
   expect((await page.request.get('/static-package.json')).ok()).toBe(true);
@@ -56,6 +56,7 @@ test('serves a test-hook-free authoritative artifact with the unchanged API', as
       'open',
       'registerFlow',
       'registerVariant',
+      'setLocale',
       'setTheme',
       'show',
     ],

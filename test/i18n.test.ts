@@ -11,6 +11,7 @@ import { cs } from '../src/widget/locales/cs';
 import { de } from '../src/widget/locales/de';
 import { deInformal } from '../src/widget/locales/de-informal';
 import { en } from '../src/widget/locales/en';
+import { it as italian } from '../src/widget/locales/it';
 import { nl } from '../src/widget/locales/nl';
 import { pl } from '../src/widget/locales/pl';
 import { zhCN } from '../src/widget/locales/zh-CN';
@@ -21,6 +22,9 @@ afterEach(() => {
 });
 
 describe('resolveLocale', () => {
+  it.each(['it', 'it-IT', 'it_IT', 'IT-it'])('resolves Italian tag %s', tag => {
+    expect(resolveLocale(tag)).toBe('it');
+  });
   it('resolves exactly matching supported locales', () => {
     expect(resolveLocale('en')).toBe('en');
     expect(resolveLocale('cs')).toBe('cs');
@@ -171,6 +175,7 @@ describe('locale dictionaries', () => {
 
   it.each([
     ['cs', cs],
+    ['it', italian],
     ['de', de],
     ['de informal', deInformal],
     ['nl', nl],
@@ -182,6 +187,7 @@ describe('locale dictionaries', () => {
 
   it.each([
     ['cs', cs],
+    ['it', italian],
     ['de', de],
     ['de informal', deInformal],
     ['nl', nl],
@@ -312,7 +318,7 @@ describe('locale dictionaries', () => {
 
   it('has a localized message for every stable failure code', () => {
     const codes = Object.keys(en.submissionErrors).sort();
-    for (const dictionary of [cs, de, deInformal, nl, pl, zhCN]) {
+    for (const dictionary of [cs, italian, de, deInformal, nl, pl, zhCN]) {
       expect(Object.keys(dictionary.submissionErrors).sort()).toEqual(codes);
       for (const code of codes) {
         expect(dictionary.submissionErrors[code as keyof typeof en.submissionErrors]).toBeTruthy();
@@ -322,6 +328,23 @@ describe('locale dictionaries', () => {
 });
 
 describe('submissionErrorMessage', () => {
+  it('uses Italian copy for the active UI and known or unknown server failures', () => {
+    setLocale(resolveLocale('it-IT'));
+    expect(t()).toBe(italian);
+    expect(t().feedbackFormTitle).toBe('Invia feedback');
+    expect(submissionErrorMessage('AUTH_REQUIRED', 'Raw English error', 'it')).toBe(
+      italian.submissionErrors.AUTH_REQUIRED
+    );
+    expect(submissionErrorMessage('UNKNOWN', 'Raw English error', 'it')).toBe(
+      italian.submitFailedFallback
+    );
+    expect(italian.rateLimited(1)).toContain('1 minuto');
+    expect(italian.rateLimited(2)).toContain('2 minuti');
+    expect(italian.redactionCountNote(1)).toContain('1 elemento privato');
+    expect(italian.redactionCountNote(2)).toContain('2 elementi privati');
+    expect(italian.issueCreated('<strong>#1</strong>')).toContain('<strong>#1</strong>');
+    expect(italian.selectedElementNote('<a>setting</a>')).toContain('<a>setting</a>');
+  });
   it('uses localized actionable copy instead of raw server English', () => {
     setLocale('zh-CN');
     expect(submissionErrorMessage('AUTH_REQUIRED', 'BugDrop auth token required', 'zh-CN')).toBe(

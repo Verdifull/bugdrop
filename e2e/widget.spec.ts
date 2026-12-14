@@ -2728,6 +2728,7 @@ test.describe('JavaScript API', () => {
             'open',
             'registerFlow',
             'registerVariant',
+            'setLocale',
             'setTheme',
             'show',
           ],

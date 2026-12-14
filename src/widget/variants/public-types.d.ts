@@ -137,6 +137,7 @@ export interface BugDropPublicAPI {
   isOpen(): boolean;
   isButtonVisible(): boolean;
   setTheme(mode: VariantTheme): void;
+  setLocale(locale: string): void;
   registerVariant(config: VariantConfig): VariantHandle;
   registerFlow(
     config: import('../flows/public-types').FlowConfig

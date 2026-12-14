@@ -3,6 +3,7 @@ import { cs } from './locales/cs';
 import { de } from './locales/de';
 import { deInformal } from './locales/de-informal';
 import { en } from './locales/en';
+import { it } from './locales/it';
 import { nl } from './locales/nl';
 import { pl } from './locales/pl';
 import { zhCN } from './locales/zh-CN';
@@ -155,7 +156,10 @@ export interface WidgetStrings {
   captureTimeout: string;
 }
 
-const DICTIONARIES = { en, cs, de, nl, pl, 'zh-CN': zhCN } satisfies Record<string, WidgetStrings>;
+const DICTIONARIES = { en, cs, de, it, nl, pl, 'zh-CN': zhCN } satisfies Record<
+  string,
+  WidgetStrings
+>;
 
 export type SupportedLocale = keyof typeof DICTIONARIES;
 

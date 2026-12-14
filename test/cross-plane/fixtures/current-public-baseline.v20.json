@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 20,
+  "description": "Italian locale. Sorted path + NUL + bytes + NUL.",
+  "fileCount": 163,
+  "sha256": "fa178bfa3a1f2f33382e36effad85a7b724a58bb887658c4fbac849d1b8e5413",
+  "approvedDelta": {
+    "previousBaseline": "current-public-baseline.v19.json",
+    "previousSha256": "8adc60a24c32a37ee7dc21ff5d2c85993e259ce6d5537e58fd61f54ddb691a5e",
+    "baseCommit": "52255b59c4697dfcbddb4ec84803a96723b48ce5",
+    "changedPublicSources": [
+      "src/widget/i18n.ts",
+      "src/widget/index.ts",
+      "src/widget/locales/it.ts",
+      "src/widget/variants/public-types.d.ts"
+    ],
+    "reason": "Adds the Italian dictionary and runtime locale selection without changing existing translations or the default language."
+  }
+}

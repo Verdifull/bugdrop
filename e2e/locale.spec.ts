@@ -84,6 +84,42 @@ test.describe('Widget localization', () => {
     await expect(modalTitle(page)).toHaveText(WELCOME_TITLES.cs);
   });
 
+  test('Italian UI renders the welcome screen and feedback form', async ({ page }) => {
+    await openWidget(page, { locale: 'it-IT' });
+    await expect(modalTitle(page)).toHaveText('Condividi il tuo feedback');
+    await host(page).locator('css=[data-action="continue"]').click();
+    await expect(modalTitle(page)).toHaveText('Invia feedback');
+    await expect(host(page).locator('css=#submit-btn')).toHaveText('Invia');
+  });
+
+  test('Italian html lang is detected and explicit locale still takes precedence', async ({
+    page,
+  }) => {
+    await openWidget(page, {}, { htmlLang: 'it-IT' });
+    await expect(modalTitle(page)).toHaveText('Condividi il tuo feedback');
+    await openWidget(page, { locale: 'en' }, { htmlLang: 'it' });
+    await expect(modalTitle(page)).toHaveText(WELCOME_TITLES.en);
+  });
+
+  test('Italian errors stay localized', async ({ page }) => {
+    await page.route('**/api/feedback', route =>
+      route.fulfill({
+        status: 400,
+        contentType: 'application/json',
+        body: JSON.stringify({ error: 'Raw English failure', code: 'INVALID_SUBMITTER' }),
+      })
+    );
+    await openWidget(page, { locale: 'it' });
+    await host(page).locator('css=[data-action="continue"]').click();
+    await host(page).locator('css=#title').fill('Italian error test');
+    await host(page).locator('css=#include-screenshot').uncheck();
+    await host(page).locator('css=#submit-btn').click();
+    await expect(modalTitle(page)).toHaveText('Invio non riuscito');
+    await expect(host(page).locator('css=.bd-error-message__text')).toHaveText(
+      'Controlla il nome o l’indirizzo email e riprova.'
+    );
+  });
+
   test('data-locale="de" renders the German UI', async ({ page }) => {
     await openWidget(page, { locale: 'de' });
     await expect(modalTitle(page)).toHaveText(WELCOME_TITLES.de);

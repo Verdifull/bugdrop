@@ -247,6 +247,7 @@ let _widgetRoot: HTMLElement | null = null;
 let _triggerButton: HTMLElement | null = null;
 let _pullTab: HTMLElement | null = null;
 let _isModalOpen = false;
+let _pendingLocale: SupportedLocale | undefined;
 let _activeDefaultJourneyController: AbortController | null = null;
 let _widgetConfig: WidgetConfig | null = null;
 let _triggerDragMoved = false;
@@ -779,6 +780,29 @@ function attachTriggerKeyboardMove(trigger: HTMLElement, config: WidgetConfig): 
   });
 }
 
+// Keep an active journey in one language; apply the latest request when it ends.
+function applyPendingLocale(root: HTMLElement, config: WidgetConfig): void {
+  if (_isModalOpen || !_pendingLocale) return;
+  config.locale = _pendingLocale;
+  _pendingLocale = undefined;
+  setLocale(config.locale, config.formality);
+  root.lang = config.locale;
+  const shadow = root.getRootNode();
+  if (shadow instanceof ShadowRoot) shadow.host.setAttribute('lang', config.locale);
+  if (_triggerButton) {
+    _triggerButton.setAttribute('aria-label', t().triggerAriaLabel);
+    const label = _triggerButton.querySelector('.bd-trigger-label');
+    if (label) label.textContent = getTriggerLabel(config);
+    _triggerButton
+      .querySelector('.bd-trigger-close')
+      ?.setAttribute('aria-label', t().dismissButtonAriaLabel);
+    const handle = _triggerButton.querySelector<HTMLElement>('.bd-trigger-drag-handle');
+    if (handle) handle.title = t().dragHandleTitle;
+    reclampVisibleTriggerPosition(_triggerButton, config);
+  }
+  _pullTab?.setAttribute('aria-label', t().pullTabAriaLabel);
+}
+
 // Create the pull tab shown after dismissing the button
 function createPullTab(root: HTMLElement, config: WidgetConfig): HTMLElement {
   const tab = document.createElement('div');
@@ -836,6 +860,7 @@ function initWidget(config: WidgetConfig) {
   // Create Shadow DOM for style isolation
   const host = document.createElement('div');
   host.id = 'bugdrop-host';
+  host.lang = config.locale;
   host.style.pointerEvents = 'auto';
   document.body.appendChild(host);
 
@@ -907,6 +932,7 @@ function exposeBugDropAPI(root: HTMLElement, config: WidgetConfig) {
         root.querySelector('.bd-overlay')?.remove();
         finishLegacyModalClose(root);
         _isModalOpen = false;
+        applyPendingLocale(root, config);
       }
     },
 
@@ -968,6 +994,12 @@ function exposeBugDropAPI(root: HTMLElement, config: WidgetConfig) {
       const resolved = resolveTheme(mode);
       applyThemeClass(root, resolved);
       applyCustomStyles(root, config, resolved);
+    },
+
+    // Updating a locale never recreates the widget or discards an active draft.
+    setLocale: (locale: string) => {
+      _pendingLocale = resolveLocale(typeof locale === 'string' ? locale : undefined);
+      applyPendingLocale(root, config);
     },
 
     // The sidecar is created only on the first registration. Legacy-only pages
@@ -1138,6 +1170,7 @@ async function openFeedbackFlow(
   if (_activeDefaultJourneyController === controller) {
     _activeDefaultJourneyController = null;
     _isModalOpen = false;
+    applyPendingLocale(root, config);
   }
 }
 
@@ -1164,6 +1197,7 @@ async function runFixedDefaultJourney(
     if (signal.aborted) return;
     if (!continueFlow) {
       _isModalOpen = false;
+      applyPendingLocale(root, config);
       return;
     }
     if (config.welcome === 'once') {
@@ -1179,6 +1213,7 @@ async function runFixedDefaultJourney(
     if (!formResult) {
       // User cancelled
       _isModalOpen = false;
+      applyPendingLocale(root, config);
       return;
     }
 
@@ -1387,10 +1422,12 @@ function showInstallPrompt(
   closeBtn?.addEventListener('click', () => {
     modal.remove();
     _isModalOpen = false;
+    applyPendingLocale(root, config);
   });
   cancelBtn?.addEventListener('click', () => {
     modal.remove();
     _isModalOpen = false;
+    applyPendingLocale(root, config);
   });
 }
 

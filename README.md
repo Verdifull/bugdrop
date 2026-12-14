@@ -57,7 +57,7 @@ That's it! Users can now click the bug button to submit feedback as GitHub Issue
 | `data-repo`                     | `owner/repo`                                         | **required**          |
 | `data-app-version`              | Host application version (up to 128 characters)      | omitted               |
 | `data-theme`                    | `light`, `dark`, `auto`                              | `auto`                |
-| `data-locale`                   | `de`, `en`, `nl`, `pl`; `cs`, `zh-CN` after release  | `<html lang>` or `en` |
+| `data-locale`                   | `de`, `en`, `it`, `nl`, `pl`; `cs`, `zh-CN`          | `<html lang>` or `en` |
 | `data-formality`                | `formal`, `informal` (German in supported builds)    | `formal`              |
 | `data-button-style`             | `label`, `tab`                                       | `label`               |
 | `data-position`                 | `bottom-right`, `bottom-left`                        | `bottom-right`        |
